@@ -105,6 +105,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 #map{height:480px;width:100%}
 @media (max-width:560px){ #map{height:380px} }
 #mapFallback{width:100%;height:auto;display:block}
+#mapFallback[hidden],#mapAttr[hidden]{display:none}
 .pin{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #4A7C59;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;box-shadow:0 1px 5px rgba(34,48,31,.35);cursor:pointer}
 .pin--on{background:#DCEEDB;transform:scale(1.22);border-color:#355E42}
 .mapattr{font-size:.8rem;margin:6px 0 0}
@@ -502,6 +503,9 @@ function showMapDetail(index){
     + '<div class="detailbtns"><a class="dirbtn" href="'+dirUrl(d)+'" target="_blank" rel="noopener">Directions in Google Maps ↗</a>'
     + '<button class="inlistbtn" id="mdListBtn" type="button">Show in the list below</button>'
     + '<a class="postlink" href="'+esc(d.permalink)+'" target="_blank" rel="noopener">Original post ↗</a></div>';
+  var detailEl = document.getElementById("mapdetail");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  detailEl.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "nearest"});
   document.getElementById("mdListBtn").addEventListener("click", function(){
     state.type = d.type; state.sub = "";
     state.q = ""; document.getElementById("q").value = "";
@@ -516,10 +520,16 @@ function showMapDetail(index){
 
 function initMap(){
   var el = document.getElementById("map");
+  el.style.display = "";
+  el.innerHTML = "";
+  document.getElementById("mapFallback").hidden = true;
+  document.getElementById("mapAttr").hidden = true;
   var showFallback = function(){
     el.style.display = "none";
+    el.innerHTML = "";
     document.getElementById("mapFallback").hidden = false;
     document.getElementById("mapAttr").hidden = false;
+    mapStarted = false;
   };
   if(!MAP_ITEMS.length || !window.MapHelpers || !window.HatchMaps){ showFallback(); return; }
   var places = MAP_ITEMS.map(function(it){ var d = DATA[it.d]; return { lat: it.lat, lng: it.lng, label: d.display_name }; });
